@@ -50,14 +50,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lavd);outline-o
 #ver{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));margin:0!important}
 .deco img{width:100%;height:100%;object-fit:contain}
 .deco.bear{position:absolute;left:-6%;bottom:2%;width:30%;aspect-ratio:1;z-index:2}
-.deco.mobile{position:absolute;right:max(4vw,12px);top:env(safe-area-inset-top,0px);width:min(22vw,110px);aspect-ratio:1;transform-origin:50% 0;animation:sway 5s ease-in-out infinite}
+.deco.mobile{position:absolute;right:-11%;top:-9%;width:30%;z-index:2;aspect-ratio:1;transform-origin:50% 0;animation:sway 5s ease-in-out infinite}
 @keyframes sway{50%{transform:rotate(4deg)}}
-.moonbox{position:relative;width:min(78vw,340px,44vh);width:min(78vw,340px,46cqh);aspect-ratio:1;margin:0 auto;flex:none}
+.moonbox{position:relative;transform:translateY(min(2.2cqh,20px));width:min(78vw,340px,44vh);width:min(78vw,340px,46cqh);aspect-ratio:1;margin:0 auto;flex:none}
 .moonbox .moon{position:absolute;inset:6% 6% 6% 6%;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fffaf0,#ffeec7 55%,#fbdcae);box-shadow:0 0 0 14px rgba(255,244,222,.5),0 0 60px 20px rgba(255,230,200,.55)}
 .moonbox .cloud{position:absolute;left:-4%;right:-4%;bottom:6%;height:34%;background:radial-gradient(circle at 20% 60%,#fff 0 24%,transparent 25%),radial-gradient(circle at 45% 45%,#fff 0 30%,transparent 31%),radial-gradient(circle at 72% 58%,#fff 0 26%,transparent 27%),radial-gradient(ellipse at 50% 90%,#fff 0 48%,transparent 49%);filter:drop-shadow(0 6px 10px rgba(150,120,200,.18));border-radius:0 0 50% 50%/0 0 45% 45%}
 .moonbox .sleeper{position:absolute;left:18%;right:18%;bottom:16%;animation:breathe 3.6s ease-in-out infinite}
-.moonbox .z{position:absolute;right:20%;top:24%;font-weight:900;color:var(--lavd);font-size:28px;animation:zz 3s ease-in-out infinite}
-.moonbox .z.b{right:12%;top:12%;font-size:20px;animation-delay:1s}
+.moonbox .z{position:absolute;right:30%;top:27%;font-weight:900;color:var(--lavd);font-size:28px;animation:zz 3s ease-in-out infinite}
+.moonbox .z.b{right:24%;top:16%;font-size:20px;animation-delay:1s}
 @keyframes breathe{50%{transform:scale(1.03,.97) translateY(2px)}}
 @keyframes zz{0%{opacity:0;transform:translateY(8px)}40%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
 .logo{font-size:clamp(38px,9vw,52px);font-weight:900;line-height:1.1;margin:22px 0 6px;letter-spacing:.04em;color:var(--ink);text-shadow:0 3px 0 #fff,0 0 18px rgba(255,255,255,.9)}
@@ -83,13 +83,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lavd);outline-o
 </div>
 
 <section id="title" class="screen on">
-  <div class="deco mobile" id="deco2"></div>
   <div class="hero">
   <div class="moonbox">
     <div class="moon"></div><div class="cloud"></div>
     <div class="sleeper" id="titleCat"></div>
     <div class="z">z</div><div class="z b">z</div>
     <div class="deco bear" id="deco1"></div>
+    <div class="deco mobile" id="deco2"></div>
   </div>
   <h1 class="logo">ねむねむ仕分け</h1>
   <p class="tag-line">ねむたい猫たちに、ぴったりの寝床を。</p>
