@@ -627,7 +627,7 @@ const Snd = {
 
 /* ---------- 画面 ---------- */
 /* ---------- アップデート確認 ---------- */
-const VERSION = "2026.12.06-38a7da";
+const VERSION = "2026.12.06-46bec9";
 let newVer = null;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -1016,6 +1016,8 @@ window.addEventListener('pointerup', e => {
     const c = d.cat || d.card.dataset.card;
     S.sel = S.sel === c ? null : c; S.view = c; if (S.sel) Snd.se('pick'); render(); return;
   }
+  // 何もないところ（床・余白・説明の欄など）をタップ：ものさしや光っている表示、猫の選択を解除
+  if (S.measure || S.hl || S.sel) { S.measure = null; S.hl = null; S.sel = null; render(); showMessage(); }
 });
 function clearGhosts() { document.querySelectorAll('.ghost').forEach(g => g.remove()); }
 window.addEventListener('pointercancel', e => { if (!drag || drag.id !== e.pointerId) return; clearGhosts(); drag = null; if (S) render(); });
