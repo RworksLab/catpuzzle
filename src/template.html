@@ -58,6 +58,23 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe
 .menu{display:grid;gap:14px;max-width:300px;margin:0 auto}
 .menu .btn{width:100%;font-size:18px}
 </style>
+<style>
+.upd{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translate(-50%,-160%);width:min(calc(100% - 24px),440px);background:var(--card);border-radius:22px;box-shadow:0 10px 30px rgba(110,80,170,.28);padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;z-index:45;transition:transform .45s cubic-bezier(.2,.9,.3,1.2);border:2px solid #efe4fb}
+.upd.on{transform:translate(-50%,0)}
+.upd svg{width:30px;height:30px;flex:none}
+.upd .tx{flex:1;line-height:1.35}
+.upd .tx b{display:block;font-size:15px}
+.upd .tx small{font-size:12px;color:var(--sub)}
+.upd .btn{min-height:42px;padding:8px 16px;font-size:15px;flex:none}
+.upd .later{width:36px;height:36px;border-radius:50%;color:var(--sub);font-size:18px;flex:none}
+</style>
+<div class="upd" id="upd" role="status" aria-live="polite">
+  <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M26 5a16 16 0 1 0 10 23A13 13 0 0 1 26 5z" fill="#ffd970" stroke="#e3b347" stroke-width="2"/><path d="M33 6l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="#f6b3cc"/></svg>
+  <div class="tx"><b>アップデートがあります</b><small>新しい版が届きました</small></div>
+  <button class="btn pri" data-act="update">更新</button>
+  <button class="later" data-act="later" aria-label="あとで">×</button>
+</div>
+
 <section id="title" class="screen on">
   <div class="deco mobile" id="deco2"></div>
   <div class="moonbox">
@@ -73,6 +90,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe
     <button class="btn" data-act="select">ステージ選択</button>
     <button class="btn" data-act="settings">設定</button>
   </div>
+  <p class="small" id="ver" style="margin:22px 0 0;opacity:.7"></p>
 </section>
 
 <style>
@@ -359,6 +377,30 @@ const Snd = {
 };
 
 /* ---------- 画面 ---------- */
+/* ---------- アップデート確認 ---------- */
+const VERSION = /*VERSION*/;
+let newVer = null;
+async function checkUpdate() {
+  if (!/^https?:/.test(location.protocol)) return;
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const v = (await r.json()).version;
+    let skip = null; try { skip = sessionStorage.getItem('nemunemu_skip'); } catch (e) {}
+    if (v && v !== VERSION && v !== skip) { newVer = v; $('#upd').classList.add('on'); }
+  } catch (e) {}
+}
+function doUpdate() {
+  // 古い版が残っていたときに同じ通知をくり返さないよう、この版を覚えておく
+  try { sessionStorage.setItem('nemunemu_skip', newVer || ''); } catch (e) {}
+  const u = new URL(location.href); u.searchParams.set('v', newVer || Date.now()); u.hash = '';
+  location.replace(u.toString());
+}
+setTimeout(checkUpdate, 2500);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
+setInterval(checkUpdate, 30 * 60 * 1000);
+$('#ver').textContent = 'ver. ' + VERSION;
+
 function toast(t) { document.querySelectorAll('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
 function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); }
 function modal(html) { $('#sheet').innerHTML = html; $('#modal').classList.add('on'); }
@@ -656,6 +698,8 @@ document.addEventListener('click', e => {
   else if (act === 'close' || act === 'stay') closeModal();
   else if (act === 'reset') { if (S.cleared) { startStage(S.idx); } else { S.place = {}; S.sel = null; S.measure = null; Snd.se('back'); changed(); } }
   else if (act === 'all') allList();
+  else if (act === 'update') doUpdate();
+  else if (act === 'later') { $('#upd').classList.remove('on'); try { sessionStorage.setItem('nemunemu_skip', newVer || ''); } catch (e) {} }
   else if (act === 'hint') hint();
   else if (act === 'judge') judge();
   else if (act === 'next') { closeModal(); startStage(S.idx + 1); }

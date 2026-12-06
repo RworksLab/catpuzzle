@@ -27,4 +27,14 @@ const MAP={milk:['white_a','white_b'],cocoa:['siamese_b','siamese_a'],monaka:['c
 const IMG={curl:b64('curl_a'),bed:b64('donut'),bear:b64('bear'),mobile:b64('mobile'),furn:{}};for(const f of ['window','fireplace','clock','shelf','lamp','plant','heater'])IMG.furn[f]=b64(f);for(const k in MAP)IMG[k]={a:b64(MAP[k][0]),s:b64(MAP[k][1])};
 let t=fs.readFileSync(R('src','template.html'),'utf8');
 t=t.replace('/*CORE*/',()=>fs.readFileSync(R('src','core.js'),'utf8')).replace('/*STAGES*/',()=>JSON.stringify(st)).replace('/*IMAGES*/',()=>JSON.stringify(IMG));
-fs.writeFileSync(R('index.html'),t);console.log('ok',t.length);
+const crypto=require('crypto');
+const hash=crypto.createHash('sha256').update(t).digest('hex').slice(0,10);
+// 内容が同じなら番号も同じ（変更があったときだけ「アップデートあり」になる）
+let prev={};try{prev=JSON.parse(fs.readFileSync(R('version.json'),'utf8'))}catch(e){}
+const now=new Date();const pad=n=>String(n).padStart(2,'0');
+const date=prev.hash===hash&&prev.date?prev.date:`${now.getFullYear()}.${pad(now.getMonth()+1)}.${pad(now.getDate())}`;
+const version=prev.hash===hash&&prev.version?prev.version:`${date}-${hash.slice(0,6)}`;
+t=t.split('/*VERSION*/').join(JSON.stringify(version));
+fs.writeFileSync(R('index.html'),t);
+fs.writeFileSync(R('version.json'),JSON.stringify({version,hash,date},null,2)+'\n');
+console.log('ok',t.length,version);
