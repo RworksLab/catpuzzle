@@ -1,0 +1,9 @@
+{
+  "name": "nemunemu-shiwake",
+  "private": true,
+  "description": "ねむねむ仕分け - 猫を寝床に配置する論理パズル",
+  "scripts": {
+    "build": "node src/build.js",
+    "verify": "node tools/merge50.js"
+  }
+}

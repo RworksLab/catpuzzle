@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ねむねむ仕分け</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしい夜の絵本。ささやくように、でもパズルは本気
+   IDEA: 眠る前の小さな子ども部屋。盤面はパステルの床と家具のある「お部屋」
+   PICTURE: お部屋そのもの（家具・寝床・猫）が画面の主役
+   COLOUR and TYPE: ラベンダー夜空＋ピンク・ミント・クリーム／Zen Maru Gothic
+   LAYOUT: スマホは部屋→操作→猫カード。PCは部屋の右に猫カード */
+:root{color-scheme:light;--bg:#f4ecfb;--bg2:#fde9f1;--ink:#5a4870;--sub:#8b7aa0;--card:#fffdfb;--pink:#f6b3cc;--pinkd:#e88bae;--lav:#cbb8ef;--lavd:#9b86d1;--mint:#bfe9d9;--mintd:#6fc3a5;--cream:#fff4de;--line:#eadcf5;--night:#3d3566;--shadow:0 6px 18px rgba(120,90,170,.16)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Arial Rounded MT Bold",sans-serif;background:radial-gradient(circle at 12% 8%,#fff 0 1.5px,transparent 2.5px) 0 0/90px 90px,radial-gradient(circle at 60% 40%,#fff 0 1px,transparent 2px) 0 0/130px 130px,linear-gradient(170deg,var(--bg) 0%,var(--bg2) 100%) fixed;overflow-x:clip;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+img.catimg{width:100%;height:100%;display:block;object-fit:contain;object-position:center bottom;pointer-events:none;-webkit-user-drag:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--lavd);outline-offset:2px}
+.btn{min-height:46px;padding:10px 22px;border-radius:999px;background:var(--card);box-shadow:var(--shadow);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.btn.pri{background:linear-gradient(180deg,#fbc6da,var(--pinkd));color:#fff;text-shadow:0 1px 0 rgba(160,60,100,.3)}
+.btn.lav{background:linear-gradient(180deg,#ddd0f7,var(--lavd));color:#fff}
+.btn.mint{background:linear-gradient(180deg,#d5f3e8,var(--mintd));color:#fff}
+.screen{display:none;min-height:100%}.screen.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#title{text-align:center;padding:max(6vh,28px) 20px 40px;position:relative;overflow:hidden}
+.deco img{width:100%;height:100%;object-fit:contain}
+.deco.bear{position:absolute;left:-6%;bottom:2%;width:30%;aspect-ratio:1;z-index:2}
+.deco.mobile{position:absolute;right:max(4vw,12px);top:0;width:min(22vw,110px);aspect-ratio:1;transform-origin:50% 0;animation:sway 5s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(4deg)}}
+.moonbox{position:relative;width:min(78vw,340px);aspect-ratio:1;margin:0 auto}
+.moonbox .moon{position:absolute;inset:6% 6% 6% 6%;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fffaf0,#ffeec7 55%,#fbdcae);box-shadow:0 0 0 14px rgba(255,244,222,.5),0 0 60px 20px rgba(255,230,200,.55)}
+.moonbox .cloud{position:absolute;left:-4%;right:-4%;bottom:6%;height:34%;background:radial-gradient(circle at 20% 60%,#fff 0 24%,transparent 25%),radial-gradient(circle at 45% 45%,#fff 0 30%,transparent 31%),radial-gradient(circle at 72% 58%,#fff 0 26%,transparent 27%),radial-gradient(ellipse at 50% 90%,#fff 0 48%,transparent 49%);filter:drop-shadow(0 6px 10px rgba(150,120,200,.18));border-radius:0 0 50% 50%/0 0 45% 45%}
+.moonbox .sleeper{position:absolute;left:18%;right:18%;bottom:16%;animation:breathe 3.6s ease-in-out infinite}
+.moonbox .z{position:absolute;right:20%;top:24%;font-weight:900;color:var(--lavd);font-size:28px;animation:zz 3s ease-in-out infinite}
+.moonbox .z.b{right:12%;top:12%;font-size:20px;animation-delay:1s}
+@keyframes breathe{50%{transform:scale(1.03,.97) translateY(2px)}}
+@keyframes zz{0%{opacity:0;transform:translateY(8px)}40%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+.logo{font-size:clamp(38px,9vw,52px);font-weight:900;line-height:1.1;margin:22px 0 6px;letter-spacing:.04em;color:var(--ink);text-shadow:0 3px 0 #fff,0 0 18px rgba(255,255,255,.9)}
+.tag-line{color:var(--sub);margin:0 0 26px}
+.menu{display:grid;gap:14px;max-width:300px;margin:0 auto}
+.menu .btn{width:100%;font-size:18px}
+</style>
+<section id="title" class="screen on">
+  <div class="deco mobile" id="deco2"></div>
+  <div class="moonbox">
+    <div class="moon"></div><div class="cloud"></div>
+    <div class="sleeper" id="titleCat"></div>
+    <div class="z">z</div><div class="z b">z</div>
+    <div class="deco bear" id="deco1"></div>
+  </div>
+  <h1 class="logo">ねむねむ仕分け</h1>
+  <p class="tag-line">ねむたい猫たちに、ぴったりの寝床を。</p>
+  <div class="menu">
+    <button class="btn pri" data-act="start">はじめる</button>
+    <button class="btn" data-act="select">ステージ選択</button>
+    <button class="btn" data-act="settings">設定</button>
+  </div>
+</section>
+
+<style>
+.top{display:flex;align-items:center;gap:10px;padding:14px max(4vw,14px);max-width:1180px;margin:0 auto}
+.top h2{margin:0;font-size:22px;flex:1;line-height:1.25}
+.iconbtn{width:46px;height:46px;border-radius:50%;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;font-weight:900;font-size:18px;flex:none}
+#select .wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px) 40px}
+.prog{background:var(--card);border-radius:22px;padding:14px 18px;box-shadow:var(--shadow);margin-bottom:18px}
+.prog .bar{height:12px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}
+.prog .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--lav),var(--pink));border-radius:9px}
+.grp{margin:20px 0 8px;font-weight:900;display:flex;align-items:center;gap:8px}
+.dot{width:12px;height:12px;border-radius:50%}
+.grp small{margin-left:auto;font-size:13px;color:var(--sub);font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}
+.tile{aspect-ratio:1;border-radius:18px;background:var(--card);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2.5px solid transparent;transition:transform .15s}
+.tile:active{transform:scale(.94)}
+.tile .tn{font-size:20px;font-weight:900;line-height:1;color:var(--c)}
+.tile .tc{font-size:11px;color:var(--sub)}
+.tile .moons svg{width:12px;height:12px}
+.tile.done{background:#f3fbf7}
+.tile.locked{background:rgba(255,255,255,.5);box-shadow:none;border:2px dashed #e3d8f0}
+.tile.locked .tn{color:#cbbfdc}
+.tile .lk svg{width:16px;height:16px;display:block}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--card);color:var(--ink);padding:10px 18px;border-radius:999px;box-shadow:var(--shadow);font-size:14px;z-index:60;animation:pop .25s;white-space:nowrap}
+.tile.next{border-color:var(--pinkd);animation:glowc 1.6s ease-in-out infinite}
+.slist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.scard{text-align:left;background:var(--card);border-radius:22px;padding:14px 16px;box-shadow:var(--shadow);display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;min-height:84px;border:2px solid transparent;transition:transform .15s}
+.scard:active{transform:scale(.97)}
+.scard.done{border-color:var(--mint)}
+.scard .no{grid-row:span 2;width:44px;height:44px;border-radius:16px;display:grid;place-items:center;font-weight:900;font-size:20px;color:#fff}
+.scard .nm{font-weight:700;line-height:1.3}
+.scard .meta{font-size:13px;color:var(--sub);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.moons{display:inline-flex;gap:2px}
+.moons svg{width:16px;height:16px}
+</style>
+<section id="select" class="screen">
+  <div class="top"><button class="iconbtn" data-act="title" aria-label="タイトルへ">‹</button><h2>ステージ選択</h2></div>
+  <div class="wrap" id="selectBody"></div>
+</section>
+
+<style>
+#game .main{max-width:1180px;margin:0 auto;padding:0 max(3vw,12px) 40px;display:grid;gap:16px}
+@media(min-width:900px){#game .main{grid-template-columns:minmax(0,520px) minmax(0,1fr);align-items:start}#game .left{position:sticky;top:12px}}
+.diffb{font-size:12px;font-weight:700;color:#fff;padding:2px 10px;border-radius:999px;vertical-align:middle;white-space:nowrap}
+.room{position:relative;padding:12px;border-radius:28px;background:linear-gradient(180deg,#e9dcf9,#f8dbe8);box-shadow:var(--shadow),inset 0 0 0 4px #fff;margin:0 auto;width:min(100%,500px)}
+.grid{display:grid;gap:4px;position:relative}
+.cell{aspect-ratio:1;border-radius:14px;background:#fff7ee;position:relative;display:grid;place-items:center}
+.cell:nth-child(odd){background:#fff1f3}
+.cell.furn{background:#f8eefc}
+.cell .f{width:94%;height:94%;object-fit:contain;object-position:center bottom;pointer-events:none}
+.cell.bed{cursor:pointer;background:#fdf3ff}
+.cell.bed>.bedsvg{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;object-position:center bottom;pointer-events:none}
+.cell.bed.target{box-shadow:0 0 0 3px var(--pink) inset}
+.cell.bed.glow{animation:glow 1.2s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 4px #ffe48a inset,0 0 16px #ffe48a}}
+.cat-on{position:absolute;inset:2%;touch-action:none;cursor:grab;transition:transform .2s;z-index:2}
+.cat-on img{filter:drop-shadow(0 2px 2px rgba(110,80,150,.22))}
+.cat-on.sel{transform:translateY(-6%) scale(1.06)}
+.cat-on.sel::after{content:"";position:absolute;inset:-6%;border-radius:50%;border:3px dashed var(--pinkd)}
+.cat-on.bad::before{content:"…";position:absolute;right:-8%;top:-14%;background:#fff;border-radius:12px;font-size:12px;line-height:1;padding:3px 6px 6px;box-shadow:var(--shadow);font-weight:900;color:var(--pinkd)}
+.cat-on .zz{position:absolute;right:0;top:-10%;font-weight:900;color:#fff4c4;font-size:clamp(10px,2.4vw,15px);animation:zz 2.6s ease-in-out infinite}
+.room::after{content:"";position:absolute;inset:0;border-radius:28px;background:radial-gradient(circle at 50% 30%,rgba(61,53,102,.15),rgba(61,53,102,.55));opacity:0;transition:opacity 1.6s;pointer-events:none;z-index:3}
+.room.night::after{opacity:1}
+.room.night .cat-on{z-index:4}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:13px;color:var(--sub);margin:10px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend img{width:26px;height:26px;object-fit:contain}
+.tools{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.tools .btn{flex:1;max-width:150px;padding-inline:10px}
+.bubble{margin:8px auto 0;max-width:500px;min-height:50px;background:rgba(255,255,255,.7);border-radius:18px;padding:7px 12px;position:relative;display:flex;gap:8px;align-items:center;font-size:14px;line-height:1.45;color:var(--sub)}
+.bubble.on{background:var(--card);box-shadow:var(--shadow);color:var(--ink);animation:pop .3s}
+.bubble.measure{background:#eafaf3;color:#2f6f59;box-shadow:0 0 0 2px var(--mint) inset}
+.bubble .ic{flex:none;width:26px;height:26px}
+.bubble b{color:var(--pinkd)}
+.cell .num{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:1.7em;height:1.7em;display:grid;place-items:center;font-size:clamp(12px,3.4vw,17px);font-weight:900;color:var(--lavd);z-index:3;background:rgba(255,255,255,.92);border-radius:50%;box-shadow:0 1px 4px rgba(120,90,170,.25);pointer-events:none}
+.cell.bed.in{background:#d6f3e6;box-shadow:0 0 0 3px var(--mintd) inset}
+.cell.bed.in .num{color:#2f8a69}
+.cell.bed.out>.bedsvg,.cell.bed.out .cat-on{opacity:.4}
+.cell.bed.out .num{color:#c2b4d4}
+.cell.src{box-shadow:0 0 0 3px #ffcf4d inset;background:#fff6d6}
+.cell.furn{cursor:pointer}
+li[data-cond]{cursor:pointer;border-radius:10px;transition:background .15s}
+li[data-cond]:hover{background:#f6f0ff}
+li[data-cond].on{background:#e3f7ee;box-shadow:0 0 0 2px var(--mint) inset}
+.strip{display:grid;gap:7px;padding:10px 4px 6px;justify-content:center}
+.strip::-webkit-scrollbar{display:none}
+.sava{width:100%;aspect-ratio:1;border-radius:17px;background:var(--card);box-shadow:var(--shadow);position:relative;border:2.5px solid transparent;touch-action:none;cursor:grab;padding:0}
+.sava{padding:2px}.sava.placed img{opacity:.45}
+.sava.view{border-color:var(--pinkd);transform:translateY(-3px)}
+.sava.placed{background:var(--line)}.sava.placed svg{opacity:.45}
+.sava .mk{position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;color:#fff}
+.sava .mk.ok{background:var(--mintd)}.sava .mk.ng{background:var(--pinkd)}.sava .mk.zz{background:var(--lav)}
+.sava.glow{animation:glowc 1.2s ease-in-out infinite}
+.panel{background:var(--card);border-radius:22px;padding:10px 12px;box-shadow:var(--shadow);margin-top:4px;min-height:96px}
+.panel .card{box-shadow:none;padding:0;border:0;grid-template-columns:52px 1fr}
+.panel .ava{width:52px;height:52px;border-radius:16px}
+.panel .cname .all{margin-left:auto;font-size:12px;color:var(--lavd);padding:2px 10px;border-radius:999px;background:#f1eafd;min-height:28px}
+@media(max-width:899px){
+  .top{padding:8px 12px}.top h2{font-size:17px}.iconbtn{width:42px;height:42px}
+  #game .main{gap:0;padding-bottom:14px}
+  .room{padding:8px;border-radius:22px;width:min(100%,500px,max(260px,calc(100vh - 410px)));width:min(100%,500px,max(260px,calc(100svh - 410px)))}
+  .grid{gap:3px}.cell{border-radius:10px}
+  .legend,.right{display:none}
+  .tools{margin-top:10px}.tools .btn{min-height:44px;padding-block:8px}
+}
+@media(min-width:900px){.strip,.panel{display:none}}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.tray-hd{display:flex;align-items:baseline;justify-content:space-between;margin:2px 4px 8px}
+.tray-hd b{font-size:18px}.tray-hd small{color:var(--sub)}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.card{background:var(--card);border-radius:22px;padding:10px 12px;box-shadow:var(--shadow);display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:start;border:2.5px solid transparent;transition:border-color .2s}
+.card.sel{border-color:var(--pinkd)}
+.card.glow{animation:glowc 1.2s ease-in-out infinite}
+@keyframes glowc{50%{border-color:#ffd65a;box-shadow:0 0 16px #ffe48a}}
+.ava{width:64px;height:64px;border-radius:20px;background:var(--cream);touch-action:none;cursor:grab;position:relative}
+.ava svg{width:100%;height:100%}
+.ava{padding:3px}.ava.placed{background:var(--line);opacity:.55}
+.cname{font-weight:900;display:flex;gap:6px;align-items:center;flex-wrap:wrap;line-height:1.3;min-height:24px}
+.cname .st{font-size:11px;font-weight:700;background:var(--mint);color:#2f7d62;padding:1px 8px;border-radius:999px}
+.cname .back{margin-left:auto;font-size:12px;color:var(--sub);padding:2px 8px;border-radius:999px;background:var(--line);min-height:28px}
+.card ul{margin:4px 0 0;padding:0;list-style:none;font-size:14.5px;line-height:1.5}
+.card li{padding-left:20px;position:relative;margin:2px 0}
+.card li::before{content:"";position:absolute;left:3px;top:.55em;width:9px;height:9px;border-radius:50%;background:var(--lav)}
+.card li.ok::before{background:var(--mintd);width:11px;height:11px;left:2px;top:.45em}
+.card li.ng{color:#c4648a}.card li.ng::before{background:var(--pinkd);border-radius:2px;transform:rotate(45deg)}
+.ghost{position:fixed;width:72px;height:72px;pointer-events:none;z-index:50;transform:translate(-50%,-60%) scale(1.1);filter:drop-shadow(0 8px 8px rgba(100,70,150,.3))}
+.ghost svg{width:100%;height:100%}
+.parts{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:6}
+.parts span{position:absolute;bottom:20%;animation:float 3.2s ease-out forwards;opacity:0}
+.parts svg{width:100%;height:100%}
+@keyframes float{10%{opacity:1}100%{opacity:0;transform:translateY(-220px) rotate(25deg)}}
+.goodnight{position:absolute;left:0;right:0;top:42%;text-align:center;color:#fff;font-weight:900;font-size:clamp(20px,5vw,28px);text-shadow:0 2px 10px rgba(60,40,110,.6);z-index:7;opacity:0;transition:opacity 1s .6s;pointer-events:none}
+.room.night .goodnight{opacity:1}
+</style>
+<section id="game" class="screen">
+  <div class="top">
+    <button class="iconbtn" data-act="select" aria-label="ステージ選択へ">‹</button>
+    <h2 id="gTitle"></h2>
+    <button class="iconbtn" data-act="rules" aria-label="ルール">?</button>
+  </div>
+  <div class="main">
+    <div class="left">
+      <div class="room" id="room"><div class="grid" id="grid"></div><div class="parts" id="parts"></div><div class="goodnight">みんな、おやすみなさい</div></div>
+      <div class="bubble" id="bubble"><svg class="ic" viewBox="0 0 40 40"><path d="M26 6a15 15 0 1 0 9 22A12 12 0 0 1 26 6z" fill="#ffe7a6" stroke="#e8c26a" stroke-width="2"/></svg><div id="bubbleText"></div></div>
+      <div class="legend" id="legend"></div>
+      <div class="strip" id="strip" data-tray="1"></div>
+      <div class="panel" id="panel" data-tray="1"></div>
+      <div class="tools">
+        <button class="btn" data-act="reset">リセット</button>
+        <button class="btn lav" data-act="hint">ヒント</button>
+        <button class="btn pri" data-act="judge">判定</button>
+      </div>
+    </div>
+    <div class="right" data-tray="1">
+      <div class="tray-hd"><b>猫たちの希望</b><small id="trayInfo"></small></div>
+      <div class="cards" id="cards"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(80,60,120,.35);display:none;place-items:center;z-index:40;padding:16px}
+.modal.on{display:grid;animation:pop .25s}
+.sheet{background:var(--card);border-radius:28px;padding:22px 22px 20px;width:min(100%,440px);max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(80,50,130,.3)}
+.sheet h3{margin:0 0 12px;font-size:22px;text-align:center}
+.sheet ul{padding-left:1.1em;margin:0 0 14px}.sheet li{margin:6px 0}
+.sheet .row{display:grid;grid-template-columns:5em 1fr 3em;align-items:center;gap:10px;margin:14px 0}
+input[type=range]{width:100%;accent-color:var(--pinkd);height:30px}
+.sheet .acts{display:grid;gap:10px;margin-top:16px}
+.clearmoons{display:flex;justify-content:center;gap:10px;margin:6px 0 4px}
+.clearmoons svg{width:44px;height:44px}
+.center{text-align:center}.small{font-size:13px;color:var(--sub)}
+</style>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>/*CORE*/</script>
+<script>const STAGES = /*STAGES*/;</script>
+<script>
+{
+const C = Core;
+const ST = STAGES.map(C.parseStage);
+const DIFF = { '初級': '#7fcfb0', '中級': '#9fb4f0', '上級': '#c39be6', '高難易度': '#ee93b6' };
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('nemunemu_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('nemunemu_' + k, JSON.stringify(v)); } catch (e) {} },
+};
+let prog = store.get('prog', {});
+let opt = Object.assign({ bgm: 0.45, se: 0.7 }, store.get('opt', {}));
+const nm = id => C.CATS[id].name;
+
+/* ---------- 絵 ---------- */
+const IMG = /*IMAGES*/;
+function catSVG(id, sleep) {
+  return `<img class="catimg" src="${IMG[id][sleep ? 's' : 'a']}" alt="" draggable="false">`;
+}
+function catSVGold(id, sleep) {
+  const c = C.CATS[id], L = c.line;
+  const eyes = sleep
+    ? `<path d="M33 49q6 6 12 0M55 49q6 6 12 0" stroke="#6b5379" stroke-width="3" fill="none" stroke-linecap="round"/>`
+    : `<path d="M33 50q6-3 12 0M55 50q6-3 12 0" stroke="#6b5379" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M35 51q4 3 8 0M57 51q4 3 8 0" stroke="#6b5379" stroke-width="2" fill="#6b5379"/>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">
+  ${sleep ? `<path d="M76 82q20 2 14-18" stroke="${L}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M76 82q20 2 14-18" stroke="${c.body}" stroke-width="4" fill="none" stroke-linecap="round"/>` : ''}
+  <ellipse cx="50" cy="${sleep ? 77 : 78}" rx="${sleep ? 36 : 27}" ry="${sleep ? 16 : 18}" fill="${c.body}" stroke="${L}" stroke-width="3"/>
+  <g transform="translate(0 ${sleep ? 6 : 0})">
+  <path d="M23 44L26 15Q28 12 31 14L45 28Z" fill="${c.body}" stroke="${L}" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M77 44L74 15Q72 12 69 14L55 28Z" fill="${c.body}" stroke="${L}" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M28 34L29 21L38 29Z M72 34L71 21L62 29Z" fill="${c.ear}"/>
+  <ellipse cx="50" cy="50" rx="31" ry="25" fill="${c.body}" stroke="${L}" stroke-width="3"/>
+  ${eyes}
+  <ellipse cx="31" cy="60" rx="6" ry="4" fill="#ffb3c8" opacity=".6"/><ellipse cx="69" cy="60" rx="6" ry="4" fill="#ffb3c8" opacity=".6"/>
+  <path d="M47.5 56h5l-2.5 3z" fill="#f49ab4"/>
+  <path d="M44 61q3 3 6 0q3 3 6 0" stroke="#6b5379" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g></svg>`;
+}
+const FSVG = {
+  window: `<svg class="f" viewBox="0 0 100 100"><rect x="14" y="10" width="72" height="74" rx="14" fill="#fff" stroke="#c9b3e6" stroke-width="4"/><rect x="21" y="17" width="58" height="60" rx="9" fill="#cfe4fb"/><circle cx="62" cy="34" r="9" fill="#fff4c4"/><circle cx="66" cy="31" r="8" fill="#cfe4fb"/><circle cx="34" cy="30" r="2" fill="#fff"/><circle cx="44" cy="52" r="1.6" fill="#fff"/><path d="M50 17v60M21 47h58" stroke="#fff" stroke-width="4"/><path d="M10 10q14 30 4 74h-6V10z M90 10q-14 30-4 74h6V10z" fill="#f9c3d6"/><rect x="6" y="6" width="88" height="8" rx="4" fill="#e7a2bf"/></svg>`,
+  fireplace: `<svg class="f" viewBox="0 0 100 100"><rect x="10" y="18" width="80" height="72" rx="12" fill="#f6c9c0" stroke="#de9c94" stroke-width="4"/><rect x="4" y="12" width="92" height="12" rx="6" fill="#e9aaa3"/><path d="M28 90V60a22 22 0 0 1 44 0v30z" fill="#6c5480"/><path d="M50 84c-12 0-14-10-8-18 1 6 4 6 5 2-1-8 4-12 8-16 0 8 9 12 7 22-1 6-5 10-12 10z" fill="#ffb36b"/><path d="M50 84c-6 0-7-6-3-10 1 3 3 3 3 0 4 3 6 6 5 8-1 2-3 2-5 2z" fill="#ffe38a"/></svg>`,
+  clock: `<svg class="f" viewBox="0 0 100 100"><circle cx="50" cy="52" r="38" fill="#fffaf0" stroke="#b9a1e3" stroke-width="6"/><circle cx="22" cy="18" r="9" fill="#b9a1e3"/><circle cx="78" cy="18" r="9" fill="#b9a1e3"/><g stroke="#cdbdec" stroke-width="4" stroke-linecap="round"><path d="M50 20v6M50 78v6M18 52h6M76 52h6"/></g><path d="M50 52V32M50 52l14 8" stroke="#6b5379" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="52" r="4" fill="#f49ab4"/></svg>`,
+  shelf: `<svg class="f" viewBox="0 0 100 100"><rect x="14" y="6" width="72" height="88" rx="10" fill="#f3dcc0" stroke="#d4b08c" stroke-width="4"/><path d="M16 36h68M16 66h68" stroke="#d4b08c" stroke-width="4"/><rect x="22" y="14" width="9" height="20" rx="2" fill="#f6a9c3"/><rect x="33" y="17" width="8" height="17" rx="2" fill="#a9d8f6"/><rect x="43" y="12" width="9" height="22" rx="2" fill="#c4b0ee"/><rect x="58" y="18" width="18" height="7" rx="2" fill="#bfe9d9" transform="rotate(-20 66 22)"/><rect x="22" y="44" width="8" height="20" rx="2" fill="#ffe08a"/><rect x="32" y="46" width="10" height="18" rx="2" fill="#bfe9d9"/><rect x="56" y="42" width="9" height="22" rx="2" fill="#f6a9c3"/><rect x="67" y="45" width="8" height="19" rx="2" fill="#c4b0ee"/><rect x="24" y="74" width="10" height="16" rx="2" fill="#a9d8f6"/><rect x="36" y="72" width="9" height="18" rx="2" fill="#ffe08a"/><circle cx="66" cy="81" r="7" fill="#fff"/></svg>`,
+  lamp: `<svg class="f" viewBox="0 0 100 100"><circle cx="50" cy="36" r="34" fill="#fff3b8" opacity=".55"/><path d="M30 44l8-30h24l8 30z" fill="#ffe08a" stroke="#e8c26a" stroke-width="4" stroke-linejoin="round"/><path d="M50 44v38" stroke="#c9b3e6" stroke-width="6"/><ellipse cx="50" cy="86" rx="20" ry="7" fill="#c9b3e6"/><circle cx="44" cy="26" r="3" fill="#fff"/></svg>`,
+  plant: `<svg class="f" viewBox="0 0 100 100"><path d="M50 60C30 56 20 40 24 24c14 4 24 18 26 36z" fill="#8fd6b3"/><path d="M50 60c18-4 30-20 26-38-14 4-26 20-26 38z" fill="#a9e3c6"/><path d="M50 62C46 40 50 22 50 10c6 12 8 30 0 52z" fill="#7cc9a4"/><path d="M30 60h40l-6 32H36z" fill="#f8bfd2" stroke="#e79ab6" stroke-width="4" stroke-linejoin="round"/><rect x="26" y="56" width="48" height="10" rx="5" fill="#f2a6c1"/></svg>`,
+};
+const BED_OLD = `<svg class="bedsvg" viewBox="0 0 100 100"><rect x="6" y="18" width="88" height="70" rx="30" fill="#e7dbfb" stroke="#c9b3e6" stroke-width="3"/><rect x="14" y="26" width="72" height="54" rx="24" fill="#f6eaff" stroke="#fff" stroke-width="3" stroke-dasharray="4 5"/><path d="M50 64c-8-6-12-10-12-15a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 5-4 9-12 15z" fill="#f9c9da" opacity=".8"/></svg>`;
+for (const k in IMG.furn) FSVG[k] = `<img class="f" src="${IMG.furn[k]}" alt="" draggable="false">`;
+const BED = `<img class="bedsvg" src="${IMG.bed}" alt="" draggable="false">`;
+const MOON = on => `<svg viewBox="0 0 40 40"><path d="M26 5a16 16 0 1 0 10 23A13 13 0 0 1 26 5z" fill="${on ? '#ffd970' : '#e8def3'}" stroke="${on ? '#e3b347' : '#d4c6e6'}" stroke-width="2"/></svg>`;
+const moonsHTML = n => `<span class="moons">${[1, 2, 3].map(i => MOON(i <= n)).join('')}</span>`;
+const STAR = col => `<svg viewBox="0 0 20 20"><path d="M10 1l2.6 5.8 6.3.6-4.8 4.2 1.4 6.2L10 14.6 4.5 17.8l1.4-6.2L1.1 7.4l6.3-.6z" fill="${col}"/></svg>`;
+const HEART = col => `<svg viewBox="0 0 20 20"><path d="M10 18C3 13 1 10 1 6.5A4.5 4.5 0 0 1 10 4a4.5 4.5 0 0 1 9 2.5C19 10 17 13 10 18z" fill="${col}"/></svg>`;
+$('#deco1').innerHTML = `<img src="${IMG.bear}" alt="">`; $('#deco2').innerHTML = `<img src="${IMG.mobile}" alt="">`;
+$('#titleCat').innerHTML = `<img class="catimg" src="${IMG.curl}" alt="" draggable="false">`;
+
+/* ---------- 音 ---------- */
+const Snd = {
+  ctx: null, bgmG: null, seG: null, timer: null, step: 0, next: 0,
+  init() {
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return; }
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      this.ctx = new AC();
+      const comp = this.ctx.createDynamicsCompressor(); comp.connect(this.ctx.destination);
+      this.bgmG = this.ctx.createGain(); this.seG = this.ctx.createGain();
+      this.bgmG.connect(comp); this.seG.connect(comp);
+      this.apply(); this.startBGM();
+    } catch (e) { this.ctx = null; }
+  },
+  apply() { if (!this.ctx) return; this.bgmG.gain.value = opt.bgm * 0.32; this.seG.gain.value = opt.se * 0.5; },
+  tone(freq, t, dur, vol, dest, type = 'sine') {
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05);
+  },
+  // オルゴール風の子守歌（オリジナル）
+  MEL: [76, -1, 79, 76, 74, -1, 72, -1, 72, -1, 76, 74, 72, -1, 69, -1, 69, -1, 72, 77, 76, -1, 72, -1, 71, -1, 74, 79, 77, -1, 74, -1],
+  CH: [[48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 59]],
+  startBGM() {
+    const ctx = this.ctx, mid = n => 440 * Math.pow(2, (n - 69) / 12), beat = 60 / 64 / 2;
+    this.next = ctx.currentTime + 0.2;
+    this.timer = setInterval(() => {
+      if (opt.bgm <= 0) { this.next = ctx.currentTime + 0.1; return; }
+      while (this.next < ctx.currentTime + 0.6) {
+        const i = this.step % 32, n = this.MEL[i], t = this.next;
+        if (n > 0) { this.tone(mid(n), t, 1.4, 0.22, this.bgmG); this.tone(mid(n + 12), t, 0.6, 0.05, this.bgmG, 'triangle'); }
+        if (i % 8 === 0) this.CH[i / 8].forEach((m, k) => this.tone(mid(m), t + k * 0.12, 3.2, 0.07, this.bgmG));
+        this.step++; this.next += beat;
+      }
+    }, 150);
+  },
+  se(kind) {
+    if (!this.ctx || opt.se <= 0) return;
+    const t = this.ctx.currentTime, d = this.seG, m = n => 440 * Math.pow(2, (n - 69) / 12);
+    if (kind === 'pick') this.tone(m(84), t, 0.12, 0.25, d);
+    if (kind === 'place') { this.tone(m(79), t, 0.25, 0.3, d); this.tone(m(86), t + 0.06, 0.3, 0.2, d); }
+    if (kind === 'back') this.tone(m(72), t, 0.2, 0.25, d);
+    if (kind === 'hint') [88, 91, 96].forEach((n, i) => this.tone(m(n), t + i * 0.07, 0.4, 0.12, d));
+    if (kind === 'ng') { this.tone(m(74), t, 0.35, 0.22, d); this.tone(m(70), t + 0.18, 0.5, 0.22, d); }
+    if (kind === 'clear') [72, 76, 79, 84, 88, 91].forEach((n, i) => this.tone(m(n), t + i * 0.14, 1.6, 0.18, d));
+  },
+};
+
+/* ---------- 画面 ---------- */
+function toast(t) { document.querySelectorAll('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); }
+function modal(html) { $('#sheet').innerHTML = html; $('#modal').classList.add('on'); }
+function closeModal() { $('#modal').classList.remove('on'); }
+
+const LOCK = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3" fill="#d9cdea"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="#d9cdea" stroke-width="2.4" fill="none"/><circle cx="12" cy="15.5" r="1.6" fill="#fff"/></svg>`;
+const unlocked = i => i === 0 || !!prog[ST[i - 1].id];
+function renderSelect() {
+  const done = ST.filter(s => prog[s.id]).length;
+  const nextId = (ST.find(s => !prog[s.id]) || {}).id;
+  let h = `<div class="prog"><b>進行状況</b>　${done} / ${ST.length} ステージ クリア<div class="bar"><i style="width:${done / ST.length * 100}%"></i></div></div>`;
+  for (const d of Object.keys(DIFF)) {
+    const list = ST.map((s, i) => [s, i]).filter(([s]) => s.diff === d);
+    if (!list.length) continue;
+    const c = list.filter(([s]) => prog[s.id]).length;
+    h += `<div class="grp"><span class="dot" style="background:${DIFF[d]}"></span>${d}<small>${list[0][0].id}〜${list[list.length - 1][0].id}　${c} / ${list.length}</small></div><div class="tiles">`;
+    h += list.map(([s, i]) => unlocked(i)
+      ? `<button class="tile${prog[s.id] ? ' done' : ''}${s.id === nextId ? ' next' : ''}" data-stage="${i}" aria-label="${s.id}. ${s.name}" style="--c:${DIFF[d]}">
+      <span class="tn">${s.id}</span>${prog[s.id] ? moonsHTML(prog[s.id]) : `<span class="tc">${s.cats.length}匹</span>`}</button>`
+      : `<button class="tile locked" data-locked="${s.id}" aria-label="${s.id}（ロック中）" style="--c:${DIFF[d]}"><span class="tn">${s.id}</span><span class="lk">${LOCK}</span></button>`).join('');
+    h += '</div>';
+  }
+  $('#selectBody').innerHTML = h;
+  const nx = document.querySelector('.tile.next'); if (nx) nx.scrollIntoView({ block: 'center' });
+}
+
+/* ---------- ゲーム状態 ---------- */
+let S = null;
+const cur = () => ST[S.idx];
+const TIP = '希望の文をタップすると、お部屋にマス数が出るよ。家具をタップしても測れます。';
+function startStage(i) {
+  S = { idx: i, place: {}, sel: null, view: ST[i].cats[0], judged: null, hints: 0, hl: null, cleared: false, measure: null };
+  const st = cur();
+  $('#gTitle').innerHTML = `${st.id}. ${st.name} <span class="diffb" style="background:${DIFF[st.diff]}">${st.diff}</span>`;
+  const types = [...new Set(st.furn.map(f => f.t))];
+  $('#legend').innerHTML = types.map(t => `<span>${FSVG[t].replace('class="f"', '')}${C.FNAME[t]}</span>`).join('');
+  $('#room').classList.remove('night'); $('#parts').innerHTML = '';
+  hideBubble(); render(); show('game');
+}
+function posMap() { const p = {}; for (const k in S.place) p[k] = cur().beds[S.place[k]]; return p; }
+function occupant(b) { return Object.keys(S.place).find(k => S.place[k] === b); }
+const condOf = key => { const [id, j] = key.split('|'); return Object.assign({ o: id }, cur().conds[id][+j]); };
+
+/* ---------- ものさし（距離の見える化） ---------- */
+function measureInfo() {
+  const m = S.measure; if (!m) return null;
+  const st = cur(), pos = posMap();
+  const cellsOf = t => st.furn.filter(f => f.t === t).map(f => [f.x, f.y]);
+  const near = srcs => p => Math.min(...srcs.map(s => C.md(s, p)));
+  if (m.furn) { const s = cellsOf(m.furn); return { src: s, dist: near(s), msg: `<b>${C.FNAME[m.furn]}</b>から各寝床までのマス数（上下左右に数えた歩数）です。` }; }
+  const c = condOf(m.cond), F = c.f ? C.FNAME[c.f] : '';
+  const R = (src, dist, test, msg) => ({ src, dist, test, msg });
+  switch (c.t) {
+    case 'fAdj': case 'fNotAdj': case 'fWithin': case 'fFar': {
+      const s = cellsOf(c.f), d = near(s);
+      if (c.t === 'fAdj') return R(s, d, p => d(p) === 1, `${F}のとなり ＝ 数字が<b>1</b>の寝床ならOK`);
+      if (c.t === 'fNotAdj') return R(s, d, p => d(p) !== 1, `${F}のとなりはいや ＝ 数字が<b>1以外</b>の寝床ならOK`);
+      if (c.t === 'fWithin') return R(s, d, p => d(p) <= c.d, `${F}から${c.d}マス以内 ＝ 数字が<b>${c.d}以下</b>（${Array.from({ length: c.d }, (_, i) => i + 1).join('・')}）の寝床ならOK`);
+      return R(s, d, p => d(p) >= c.d, `${F}から${c.d}マス以上はなれたい ＝ 数字が<b>${c.d}以上</b>の寝床ならOK`);
+    }
+    case 'fFarthest': case 'fNearest': {
+      const s = cellsOf(c.f), d = near(s), ex = C.bedsExtreme(st, c.f, c.t === 'fFarthest');
+      return R(s, d, p => ex.includes(p.join(',')), `${F}から${c.t === 'fFarthest' ? 'いちばん遠い' : 'いちばん近い'} ＝ 数字が<b>いちばん${c.t === 'fFarthest' ? '大きい' : '小さい'}</b>寝床`);
+    }
+    case 'corner': return R([], null, p => C.isCorner(st, p), 'すみっこ ＝ お部屋の<b>4つの角</b>のマス');
+    case 'edge': return R([], null, p => C.isEdge(st, p), '壁ぎわ ＝ お部屋の<b>いちばん外側</b>のマス');
+    case 'notEdge': return R([], null, p => !C.isEdge(st, p), '壁ぎわはいや ＝ <b>外側以外</b>のマス');
+    case 'pair': {
+      const A = pos[c.a], B = pos[c.b];
+      if (!A || !B) return R([], null, null, `${nm(c.a)}と${nm(c.b)}の両方が寝床に入ったら確かめられるよ。`);
+      if (C.md(A, B) !== 1) return R([A, B], null, null, `いまは${nm(c.a)}と${nm(c.b)}は<b>となり同士じゃない</b>ので、この希望は気にしなくてOK。`);
+      return R([A, B], null, p => C.md(p, A) !== 1 && C.md(p, B) !== 1, `いまは2匹がとなり同士。どちらとも<b>となりでない</b>寝床ならOK`);
+    }
+  }
+  const q = pos[c.c], N = nm(c.c);
+  if (!q) return R([], null, null, `${N}がまだ寝床にいないよ。${N}を置いてから確かめよう。`);
+  const d = near([q]);
+  const T = {
+    cAdj: [p => d(p) === 1, `${N}のとなり ＝ 数字が<b>1</b>の寝床ならOK`],
+    cNotAdj: [p => d(p) !== 1, `${N}のとなりはいや ＝ 数字が<b>1以外</b>の寝床ならOK`],
+    cFar: [p => d(p) >= c.d, `${N}から${c.d}マス以上はなれたい ＝ 数字が<b>${c.d}以上</b>の寝床ならOK`],
+    cSameRow: [p => p[1] === q[1], `${N}と<b>同じ横の列</b>の寝床ならOK`],
+    cNotSameRow: [p => p[1] !== q[1], `${N}と<b>ちがう横の列</b>の寝床ならOK`],
+    cSameCol: [p => p[0] === q[0], `${N}と<b>同じたての列</b>の寝床ならOK`],
+    cNotSameCol: [p => p[0] !== q[0], `${N}と<b>ちがうたての列</b>の寝床ならOK`],
+    cAbove: [p => p[1] < q[1], `${N}より<b>上の段</b>の寝床ならOK`],
+    cBelow: [p => p[1] > q[1], `${N}より<b>下の段</b>の寝床ならOK`],
+    cLeft: [p => p[0] < q[0], `${N}より<b>左</b>の寝床ならOK`],
+    cRight: [p => p[0] > q[0], `${N}より<b>右</b>の寝床ならOK`],
+  }[c.t];
+  const showNum = ['cAdj', 'cNotAdj', 'cFar'].includes(c.t);
+  return R([q], showNum ? d : null, T[0], T[1]);
+}
+function toggleMeasure(m) {
+  const same = S.measure && ((m.furn && S.measure.furn === m.furn) || (m.cond && S.measure.cond === m.cond));
+  S.measure = same ? null : m; S.hl = null;
+  if (m.cond) S.view = m.cond.split('|')[0];
+  Snd.se('pick'); render(); showMessage();
+}
+function showMessage() {
+  const b = $('#bubble'), M = measureInfo();
+  b.classList.remove('on', 'measure');
+  if (M) { $('#bubbleText').innerHTML = M.msg; b.classList.add('measure'); }
+  else $('#bubbleText').textContent = TIP;
+}
+
+function condList(id) {
+  return (cur().conds[id] || []).map((c, j) => {
+    const r = S.judged ? S.judged.get(id + JSON.stringify(Object.assign({ o: id }, c))) : null;
+    const key = id + '|' + j;
+    return `<li data-cond="${key}" class="${r === true ? 'ok' : r === false ? 'ng' : ''}${S.measure && S.measure.cond === key ? ' on' : ''}">${C.condText(c)}</li>`;
+  }).join('');
+}
+function catStatus(id) {
+  if (!S.judged) return '';
+  const st = cur(); let ok = true;
+  for (const c of st.conds[id] || []) if (S.judged.get(id + JSON.stringify(Object.assign({ o: id }, c))) !== true) ok = false;
+  return ok ? 'ok' : 'ng';
+}
+
+function render() {
+  const st = cur(); const bedAt = {}; st.beds.forEach((b, i) => (bedAt[b.join(',')] = i));
+  const fAt = {}; st.furn.forEach(f => (fAt[f.x + ',' + f.y] = f.t));
+  const M = measureInfo();
+  const srcSet = new Set(M ? M.src.map(p => p.join(',')) : []);
+  let g = '';
+  for (let y = 0; y < st.h; y++) for (let x = 0; x < st.w; x++) {
+    const k = x + ',' + y, src = srcSet.has(k) ? ' src' : '';
+    if (fAt[k]) g += `<div class="cell furn${src}" data-furn="${fAt[k]}" title="${C.FNAME[fAt[k]]}">${FSVG[fAt[k]]}</div>`;
+    else if (k in bedAt) {
+      const b = bedAt[k], cat = occupant(b);
+      let cls = S.hl && S.hl.bed === b ? ' glow' : '';
+      if (S.sel && !cat && !M) cls += ' target';
+      let num = '';
+      if (M && !srcSet.has(k)) {
+        if (M.test) cls += M.test([x, y]) ? ' in' : ' out';
+        if (M.dist) num = `<span class="num">${M.dist([x, y])}</span>`;
+      }
+      cls += src;
+      const st2 = catStatus(cat);
+      g += `<div class="cell bed${cls}" data-bed="${b}">${cat ? '' : BED}${cat ? `<div class="cat-on${S.sel === cat ? ' sel' : ''}${st2 === 'ng' ? ' bad' : ''}" data-drag-cat="${cat}">${catSVG(cat, S.cleared)}${S.cleared ? '<span class="zz">z z</span>' : ''}</div>` : ''}${num}</div>`;
+    } else g += `<div class="cell${src}"></div>`;
+  }
+  const grid = $('#grid'); grid.style.gridTemplateColumns = `repeat(${st.w},minmax(0,1fr))`; grid.innerHTML = g;
+  const placed = Object.keys(S.place).length;
+  $('#trayInfo').textContent = `寝床に入った猫 ${placed} / ${st.cats.length}`;
+  const glow = id => (S.hl && S.hl.cat === id ? ' glow' : '');
+  // スマホ：猫のならび＋えらんだ猫の希望
+  $('#strip').style.gridTemplateColumns = `repeat(${st.cats.length},minmax(0,52px))`;
+  $('#strip').innerHTML = st.cats.map(id => {
+    const p = S.place[id] !== undefined, js = catStatus(id);
+    const mk = js === 'ok' ? '<span class="mk ok">✓</span>' : js === 'ng' ? '<span class="mk ng">!</span>' : p ? '<span class="mk zz">z</span>' : '';
+    return `<button class="sava${p ? ' placed' : ''}${S.view === id ? ' view' : ''}${glow(id)}" data-drag-cat="${id}" data-card="${id}" aria-label="${nm(id)}">${catSVG(id, false)}${mk}</button>`;
+  }).join('');
+  const v = S.view, vp = S.place[v] !== undefined;
+  $('#panel').innerHTML = `<div class="card${S.sel === v ? ' sel' : ''}" data-card="${v}">
+    <div class="ava${vp ? ' placed' : ''}" data-drag-cat="${v}">${catSVG(v, false)}</div>
+    <div><div class="cname">${nm(v)}${vp ? '<button class="back" data-unplace="' + v + '" style="margin-left:0">もどす</button>' : ''}<button class="all" data-act="all">みんなの希望</button></div><ul>${condList(v)}</ul></div></div>`;
+  // PC：全員のカード
+  $('#cards').innerHTML = st.cats.map(id => {
+    const p = S.place[id] !== undefined;
+    return `<div class="card${S.sel === id ? ' sel' : ''}${glow(id)}" data-card="${id}">
+      <div class="ava${p ? ' placed' : ''}" data-drag-cat="${id}">${catSVG(id, false)}</div>
+      <div><div class="cname">${nm(id)}${p ? '<span class="st">おふとん中</span><button class="back" data-unplace="' + id + '">もどす</button>' : ''}</div><ul>${condList(id)}</ul></div></div>`;
+  }).join('');
+}
+function allList() {
+  const st = cur();
+  modal(`<h3>みんなの希望</h3><div class="cards" style="grid-template-columns:1fr">${st.cats.map(id => `<div class="card" style="box-shadow:none;background:#fbf7ff"><div class="ava" style="width:48px;height:48px">${catSVG(id, false)}</div><div><div class="cname">${nm(id)}</div><ul>${condList(id).replace(/ data-cond="[^"]*"/g, '')}</ul></div></div>`).join('')}</div>
+  <div class="acts"><button class="btn pri" data-act="close">とじる</button></div>`);
+}
+
+function bubble(text) { $('#bubbleText').textContent = text; const b = $('#bubble'); b.classList.remove('on', 'measure'); void b.offsetWidth; b.classList.add('on'); }
+function hideBubble() { showMessage(); }
+function changed() { S.judged = null; S.hl = null; render(); showMessage(); }
+
+function place(cat, b) {
+  if (S.cleared) return;
+  const occ = occupant(b), prev = S.place[cat];
+  S.view = cat;
+  if (occ === cat) { S.sel = null; render(); return; }
+  if (occ) { if (prev !== undefined) S.place[occ] = prev; else delete S.place[occ]; }
+  S.place[cat] = b; S.sel = null; Snd.se('place'); changed();
+}
+function unplace(cat) { if (S.cleared) return; delete S.place[cat]; S.sel = null; Snd.se('back'); changed(); }
+
+/* ---------- 判定・ヒント ---------- */
+function judge() {
+  if (S.cleared) return;
+  const st = cur(), pos = posMap(), m = new Map();
+  let allOk = true;
+  for (const c of C.allConds(st)) { const r = C.evalCond(c, pos, st); m.set(c.o + JSON.stringify(c), r); if (r !== true) allOk = false; }
+  S.judged = m; S.hl = null; S.sel = null; S.measure = null;
+  const unplaced = st.cats.length - Object.keys(S.place).length;
+  if (!unplaced && allOk) { render(); return clear(); }
+  render(); Snd.se('ng');
+  const ng = [...m.values()].filter(v => v === false).length;
+  if (unplaced && !ng) bubble(`ここまでは大丈夫！まだ寝床が決まっていない猫が${unplaced}匹いるよ。`);
+  else if (unplaced) bubble(`まだ${unplaced}匹が寝床を待っているよ。それと、かなっていない希望が${ng}つあるみたい。`);
+  else bubble(`かなっていない希望が${ng}つあるみたい。「…」の猫の希望を読みなおしてみよう。`);
+}
+
+function dynHint() {
+  const st = cur(), conds = C.allConds(st), pos = posMap(), sol = st.solution;
+  for (const c of conds) if (C.evalCond(c, pos, st) === false) return { text: `${nm(c.o)}の「${C.condText(c)}」がかなっていないみたい。`, cat: c.o };
+  const log = {}; const p = C.propagate(st, conds, C.initialDomains(st), log);
+  const order = Object.entries(log).sort((a, b) => a[1].round - b[1].round);
+  for (const [k, v] of order) {
+    if (S.place[k] === sol[k]) continue;
+    if (v.why.t === 'taken') return { text: `${nm(k)}の寝床は、ほかの猫の寝床が決まると自然にしぼれるよ。残っている候補を数えてみよう。`, cat: k };
+    return { text: `${nm(k)}の寝床を考えてみよう。${nm(v.why.o)}の「${C.condText(v.why)}」がカギになりそう。`, cat: k };
+  }
+  for (const k of st.cats) {
+    if (S.place[k] === sol[k]) continue;
+    for (const v of p.D[k]) if (v !== sol[k]) {
+      const T = Object.assign({}, p.D, { [k]: [v] });
+      if (C.propagate(st, conds, T).contradiction) return { text: `${nm(k)}を光っている寝床に仮置きしてみて。だれかの希望がかなわなくなるはず。`, cat: k, bed: v };
+    }
+  }
+  const wrong = st.cats.find(k => S.place[k] !== undefined && S.place[k] !== sol[k]);
+  if (wrong) return { text: `${nm(wrong)}の寝床をもう一度見なおしてみよう。`, cat: wrong };
+  if (Object.keys(S.place).length < st.cats.length) return { text: 'いい感じ！ まだ寝床が決まっていない猫を置いてみよう。' };
+  return { text: 'もう完成しているかも？ 判定ボタンを押してみよう。' };
+}
+function hint() {
+  if (S.cleared) return;
+  const st = cur(); let h;
+  if (S.hints < (st.hints || []).length) h = { text: st.hints[S.hints] };
+  else h = dynHint();
+  S.hints++; S.measure = null; if (h.cat) S.view = h.cat; S.hl = h.cat || h.bed !== undefined ? { cat: h.cat, bed: h.bed } : null;
+  Snd.se('hint'); render(); bubble(h.text);
+}
+
+function clear() {
+  S.cleared = true; const st = cur();
+  const moons = S.hints === 0 ? 3 : S.hints <= 2 ? 2 : 1;
+  prog[st.id] = Math.max(prog[st.id] || 0, moons); store.set('prog', prog);
+  hideBubble(); render(); Snd.se('clear');
+  $('#room').classList.add('night');
+  const cols = ['#fff4c4', '#ffd1e1', '#d9ccff', '#c9f2e3'];
+  let ph = '';
+  for (let i = 0; i < 22; i++) {
+    const sz = 10 + Math.random() * 14, col = cols[i % 4];
+    ph += `<span style="left:${5 + Math.random() * 90}%;width:${sz}px;height:${sz}px;animation-delay:${(Math.random() * 1.8).toFixed(2)}s">${i % 3 ? STAR(col) : HEART(col)}</span>`;
+  }
+  $('#parts').innerHTML = ph;
+  setTimeout(() => {
+    if (!S || !S.cleared || cur().id !== st.id) return;
+    const next = S.idx + 1 < ST.length;
+    modal(`<h3>おやすみなさい</h3><div class="clearmoons">${[1, 2, 3].map(i => MOON(i <= moons)).join('')}</div>
+      <p class="center">${st.name}　クリア！<br><span class="small">${S.hints === 0 ? 'ヒントなしで解けました' : `ヒント ${S.hints} 回`}（ヒントなしで月3つ）</span></p>
+      <div class="acts">${next ? '<button class="btn pri" data-act="next">次のステージへ</button>' : '<p class="center small">全ステージ制覇！ みんなぐっすりです。</p>'}
+      <button class="btn" data-act="stay">お部屋をながめる</button><button class="btn" data-act="select">ステージ選択へ</button></div>`);
+  }, 2600);
+}
+
+function rules() {
+  modal(`<h3>あそびかた</h3><ul>
+  <li>猫をドラッグするか、猫をタップしてから寝床をタップして置きます。</li>
+  <li>寝床1つに猫は1匹。全員を寝床に入れて、全員の希望をかなえるとクリア。</li>
+  <li><b>となり</b>：上下左右のマス（ななめは入りません）。</li>
+  <li><b>○マス</b>：上下左右に数えた歩数。家具や寝床の上も数えられます。<br><b>○マス以内</b>＝その数字以下、<b>○マス以上</b>＝その数字以上。</li>
+  <li><b>ものさし</b>：希望の文や家具をタップすると、各寝床までのマス数と、その希望に合う寝床（みどり）がお部屋に出ます。</li>
+  <li><b>上の段・左</b>：画面で見たときの向きです。</li>
+  <li><b>壁ぎわ</b>：お部屋のいちばん外側のマス。<b>すみっこ</b>は4つの角。</li>
+  <li><b>いちばん遠い/近い寝床</b>：すべての寝床のなかで比べます。</li>
+  <li>正解は必ず1通り。判定やヒントは何回使ってもだいじょうぶ。</li></ul>
+  <div class="acts"><button class="btn pri" data-act="close">わかった</button></div>`);
+}
+function settings() {
+  modal(`<h3>設定</h3>
+  <div class="row"><label for="vb">BGM</label><input id="vb" type="range" min="0" max="1" step="0.05" value="${opt.bgm}"><span id="vbv">${Math.round(opt.bgm * 100)}</span></div>
+  <div class="row"><label for="vs">効果音</label><input id="vs" type="range" min="0" max="1" step="0.05" value="${opt.se}"><span id="vsv">${Math.round(opt.se * 100)}</span></div>
+  <div class="acts"><button class="btn" data-act="wipe" id="wipe">進行状況をリセット</button><button class="btn pri" data-act="close">とじる</button></div>`);
+  const bind = (id, key) => $(id).addEventListener('input', e => { opt[key] = +e.target.value; $(id + 'v').textContent = Math.round(opt[key] * 100); Snd.init(); Snd.apply(); store.set('opt', opt); if (key === 'se') Snd.se('pick'); });
+  bind('#vb', 'bgm'); bind('#vs', 'se');
+}
+
+/* ---------- 入力 ---------- */
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]'), sc = e.target.closest('[data-stage]'), un = e.target.closest('[data-unplace]');
+  if (e.target.id === 'modal') return closeModal();
+  const lk = e.target.closest('[data-locked]');
+  if (lk) { Snd.init(); Snd.se('ng'); return toast(`ステージ${+lk.dataset.locked - 1}をクリアすると遊べるよ`); }
+  if (sc) { Snd.init(); const i = +sc.dataset.stage; if (!unlocked(i)) return; return startStage(i); }
+  if (un) { e.stopPropagation(); return unplace(un.dataset.unplace); }
+  if (!a) return;
+  Snd.init();
+  const act = a.dataset.act;
+  if (act === 'start') { const i = ST.findIndex(s => !prog[s.id]); startStage(i < 0 ? 0 : i); }
+  else if (act === 'select') { closeModal(); renderSelect(); show('select'); }
+  else if (act === 'title') show('title');
+  else if (act === 'settings') settings();
+  else if (act === 'rules') rules();
+  else if (act === 'close' || act === 'stay') closeModal();
+  else if (act === 'reset') { if (S.cleared) { startStage(S.idx); } else { S.place = {}; S.sel = null; S.measure = null; Snd.se('back'); changed(); } }
+  else if (act === 'all') allList();
+  else if (act === 'hint') hint();
+  else if (act === 'judge') judge();
+  else if (act === 'next') { closeModal(); startStage(S.idx + 1); }
+  else if (act === 'wipe') {
+    if (a.dataset.sure) { prog = {}; store.set('prog', prog); a.textContent = 'リセットしました'; delete a.dataset.sure; }
+    else { a.dataset.sure = 1; a.textContent = 'もう一度押すとリセット'; }
+  }
+});
+
+let drag = null;
+const game = $('#game');
+game.addEventListener('pointerdown', e => {
+  if (!S || e.button > 0) return;
+  // 2本目の指やほかの場所へのタッチは無視（猫をつかんでいる間は1匹だけ）
+  if (drag) return;
+  Snd.init();
+  drag = { x: e.clientX, y: e.clientY, cat: e.target.closest('[data-drag-cat]')?.dataset.dragCat || null, bed: e.target.closest('[data-bed]'), furn: e.target.closest('[data-furn]'), cond: e.target.closest('[data-cond]'), card: e.target.closest('[data-card]'), moving: false, ghost: null, id: e.pointerId };
+});
+window.addEventListener('pointermove', e => {
+  if (!drag || drag.id !== e.pointerId || !drag.cat || S.cleared) return;
+  if (!drag.moving && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 7) {
+    drag.moving = true; S.sel = null; Snd.se('pick'); clearGhosts();
+    const g = document.createElement('div'); g.className = 'ghost'; g.innerHTML = catSVG(drag.cat, false); document.body.appendChild(g); drag.ghost = g;
+    document.querySelectorAll(`[data-drag-cat="${drag.cat}"]`).forEach(el => (el.style.opacity = .35));
+  }
+  if (drag.moving) {
+    e.preventDefault();
+    drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+    const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-bed]');
+    document.querySelectorAll('.cell.bed.target').forEach(el => el !== over && el.classList.remove('target'));
+    if (over) over.classList.add('target');
+  }
+}, { passive: false });
+window.addEventListener('pointerup', e => {
+  if (!drag || drag.id !== e.pointerId) return;
+  const d = drag; drag = null;
+  if (d.moving) {
+    clearGhosts();
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const bed = el?.closest('[data-bed]');
+    if (bed) place(d.cat, +bed.dataset.bed);
+    else if (el?.closest('[data-tray]') && S.place[d.cat] !== undefined) unplace(d.cat);
+    else render();
+    return;
+  }
+  if (S.cleared) return;
+  if (d.cond) return toggleMeasure({ cond: d.cond.dataset.cond });
+  if (d.furn) return toggleMeasure({ furn: d.furn.dataset.furn });
+  if (e.target.closest('button:not([data-card])')) return;
+  // タップ操作
+  if (d.bed && S.sel && occupant(+d.bed.dataset.bed) !== S.sel) return place(S.sel, +d.bed.dataset.bed);
+  if (d.cat || d.card) {
+    const c = d.cat || d.card.dataset.card;
+    S.sel = S.sel === c ? null : c; S.view = c; if (S.sel) Snd.se('pick'); render(); return;
+  }
+});
+function clearGhosts() { document.querySelectorAll('.ghost').forEach(g => g.remove()); }
+window.addEventListener('pointercancel', e => { if (!drag || drag.id !== e.pointerId) return; clearGhosts(); drag = null; if (S) render(); });
+window.addEventListener('blur', () => { clearGhosts(); drag = null; if (S) render(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); if (S && S.sel) { S.sel = null; render(); } } });
+}
+</script>
+</body>
+</html>
