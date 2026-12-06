@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ねむねむ仕分け</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ねむねむ">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -33,13 +33,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lavd);outline-o
 .btn.lav{background:linear-gradient(180deg,#ddd0f7,var(--lavd));color:#fff}
 .btn.mint{background:linear-gradient(180deg,#d5f3e8,var(--mintd));color:#fff}
 .screen{display:none;min-height:100%}.screen.on{display:block}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) * 1.45);background:linear-gradient(180deg,#8f7bc6 0%,#a893d9 66%,rgba(200,184,236,0) 100%);z-index:30;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-#title{text-align:center;padding:max(6vh,28px) 20px 40px;position:relative;overflow:hidden}
+#title{text-align:center;padding:calc(max(6vh,28px) + env(safe-area-inset-top,0px)) 20px calc(40px + env(safe-area-inset-bottom,0px));position:relative;overflow:hidden}
 .deco img{width:100%;height:100%;object-fit:contain}
 .deco.bear{position:absolute;left:-6%;bottom:2%;width:30%;aspect-ratio:1;z-index:2}
 .deco.mobile{position:absolute;right:max(4vw,12px);top:0;width:min(22vw,110px);aspect-ratio:1;transform-origin:50% 0;animation:sway 5s ease-in-out infinite}
@@ -75,10 +76,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lavd);outline-o
 </section>
 
 <style>
-.top{display:flex;align-items:center;gap:10px;padding:14px max(4vw,14px);max-width:1180px;margin:0 auto}
+.top{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top,0px)) max(4vw,14px) 14px;max-width:1180px;margin:0 auto}
 .top h2{margin:0;font-size:22px;flex:1;line-height:1.25}
 .iconbtn{width:46px;height:46px;border-radius:50%;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;font-weight:900;font-size:18px;flex:none}
-#select .wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px) 40px}
+#select .wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px) calc(40px + env(safe-area-inset-bottom,0px))}
 .prog{background:var(--card);border-radius:22px;padding:14px 18px;box-shadow:var(--shadow);margin-bottom:18px}
 .prog .bar{height:12px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}
 .prog .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--lav),var(--pink));border-radius:9px}
@@ -170,9 +171,12 @@ li[data-cond].on{background:#e3f7ee;box-shadow:0 0 0 2px var(--mint) inset}
 .panel .ava{width:52px;height:52px;border-radius:16px}
 .panel .cname .all{margin-left:auto;font-size:12px;color:var(--lavd);padding:2px 10px;border-radius:999px;background:#f1eafd;min-height:28px}
 @media(max-width:899px){
-  .top{padding:8px 12px}.top h2{font-size:17px}.iconbtn{width:42px;height:42px}
-  #game .main{gap:0;padding-bottom:14px}
-  .room{padding:8px;border-radius:22px;width:min(100%,500px,max(260px,calc(100vh - 410px)));width:min(100%,500px,max(260px,calc(100svh - 410px)))}
+  .top{padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px}.top h2{font-size:17px}.iconbtn{width:42px;height:42px}
+  #game.on{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+  #game .main{gap:0;flex:1;width:100%;display:flex;flex-direction:column;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  #game .left{flex:1;display:flex;flex-direction:column}
+  #game .tools{margin-top:auto;padding-top:10px}
+  .room{padding:8px;border-radius:22px;flex:none;--sa:calc(env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px));width:min(100%,500px,max(260px,calc(100vh - 410px - var(--sa))));width:min(100%,500px,max(260px,calc(100dvh - 410px - var(--sa))))}
   .grid{gap:3px}.cell{border-radius:10px}
   .legend,.right{display:none}
   .tools{margin-top:10px}.tools .btn{min-height:44px;padding-block:8px}
