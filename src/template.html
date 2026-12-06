@@ -41,8 +41,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lavd);outline-o
 <body>
 
 <style>
-#title{text-align:center;padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(52px + env(safe-area-inset-bottom,0px));overflow:hidden!important;container-type:size}
-#title.on{display:flex;flex-direction:column;justify-content:center;align-items:center}
+#title{text-align:center;padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(37px + env(safe-area-inset-bottom,0px));overflow:hidden!important;container-type:size}
+#title.on{display:flex;flex-direction:column;justify-content:flex-start;align-items:center}
+#title .hero{flex:none;width:100%;margin-top:min(5cqh,48px)}
+#title .menuarea{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+#title .tag-line{margin-bottom:0}
 #title .menu{width:100%}
 #ver{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));margin:0!important}
 .deco img{width:100%;height:100%;object-fit:contain}
@@ -81,6 +84,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lavd);outline-o
 
 <section id="title" class="screen on">
   <div class="deco mobile" id="deco2"></div>
+  <div class="hero">
   <div class="moonbox">
     <div class="moon"></div><div class="cloud"></div>
     <div class="sleeper" id="titleCat"></div>
@@ -89,10 +93,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lavd);outline-o
   </div>
   <h1 class="logo">ねむねむ仕分け</h1>
   <p class="tag-line">ねむたい猫たちに、ぴったりの寝床を。</p>
+  </div>
+  <div class="menuarea">
   <div class="menu">
     <button class="btn pri" data-act="start">はじめる</button>
     <button class="btn" data-act="select">ステージ選択</button>
     <button class="btn" data-act="settings">設定</button>
+  </div>
   </div>
   <p class="small" id="ver" style="margin:22px 0 0;opacity:.7"></p>
 </section>
