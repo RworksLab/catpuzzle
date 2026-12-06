@@ -22,7 +22,8 @@
    LAYOUT: スマホは部屋→操作→猫カード。PCは部屋の右に猫カード */
 :root{color-scheme:light;--bg:#f4ecfb;--bg2:#fde9f1;--ink:#5a4870;--sub:#8b7aa0;--card:#fffdfb;--pink:#f6b3cc;--pinkd:#e88bae;--lav:#cbb8ef;--lavd:#9b86d1;--mint:#bfe9d9;--mintd:#6fc3a5;--cream:#fff4de;--line:#eadcf5;--night:#3d3566;--shadow:0 6px 18px rgba(120,90,170,.16)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{background:#f4ecfb;height:100%;min-height:100dvh}
+html{background:#f4ecfb}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{min-height:100%}
 body{margin:0;color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Arial Rounded MT Bold",sans-serif;background:radial-gradient(circle at 12% 8%,#fff 0 1.5px,transparent 2.5px) 0 0/90px 90px,radial-gradient(circle at 60% 40%,#fff 0 1px,transparent 2px) 0 0/130px 130px,linear-gradient(170deg,var(--bg) 0%,var(--bg2) 100%) fixed;overflow-x:clip;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
@@ -33,15 +34,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lavd);outline-o
 .btn.pri{background:linear-gradient(180deg,#fbc6da,var(--pinkd));color:#fff;text-shadow:0 1px 0 rgba(160,60,100,.3)}
 .btn.lav{background:linear-gradient(180deg,#ddd0f7,var(--lavd));color:#fff}
 .btn.mint{background:linear-gradient(180deg,#d5f3e8,var(--mintd));color:#fff}
-.screen{display:none;min-height:100%}.screen.on{display:block}
-body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) * 1.45);background:linear-gradient(180deg,#8f7bc6 0%,#a893d9 66%,rgba(200,184,236,0) 100%);z-index:30;pointer-events:none}
+.screen{display:none;position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.screen.on{display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-#title{text-align:center;padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(52px + env(safe-area-inset-bottom,0px));position:relative;overflow:hidden;min-height:100vh;min-height:100dvh}
+#title{text-align:center;padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(52px + env(safe-area-inset-bottom,0px));overflow:hidden!important;container-type:size}
 #title.on{display:flex;flex-direction:column;justify-content:center;align-items:center}
 #title .menu{width:100%}
 #ver{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));margin:0!important}
@@ -49,7 +49,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe
 .deco.bear{position:absolute;left:-6%;bottom:2%;width:30%;aspect-ratio:1;z-index:2}
 .deco.mobile{position:absolute;right:max(4vw,12px);top:env(safe-area-inset-top,0px);width:min(22vw,110px);aspect-ratio:1;transform-origin:50% 0;animation:sway 5s ease-in-out infinite}
 @keyframes sway{50%{transform:rotate(4deg)}}
-.moonbox{position:relative;width:min(78vw,340px,44vh);width:min(78vw,340px,44dvh);aspect-ratio:1;margin:0 auto;flex:none}
+.moonbox{position:relative;width:min(78vw,340px,44vh);width:min(78vw,340px,46cqh);aspect-ratio:1;margin:0 auto;flex:none}
 .moonbox .moon{position:absolute;inset:6% 6% 6% 6%;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fffaf0,#ffeec7 55%,#fbdcae);box-shadow:0 0 0 14px rgba(255,244,222,.5),0 0 60px 20px rgba(255,230,200,.55)}
 .moonbox .cloud{position:absolute;left:-4%;right:-4%;bottom:6%;height:34%;background:radial-gradient(circle at 20% 60%,#fff 0 24%,transparent 25%),radial-gradient(circle at 45% 45%,#fff 0 30%,transparent 31%),radial-gradient(circle at 72% 58%,#fff 0 26%,transparent 27%),radial-gradient(ellipse at 50% 90%,#fff 0 48%,transparent 49%);filter:drop-shadow(0 6px 10px rgba(150,120,200,.18));border-radius:0 0 50% 50%/0 0 45% 45%}
 .moonbox .sleeper{position:absolute;left:18%;right:18%;bottom:16%;animation:breathe 3.6s ease-in-out infinite}
@@ -101,7 +101,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe
 .top{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top,0px)) max(4vw,14px) 14px;max-width:1180px;margin:0 auto}
 .top h2{margin:0;font-size:22px;flex:1;line-height:1.25}
 .iconbtn{width:46px;height:46px;border-radius:50%;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;font-weight:900;font-size:18px;flex:none}
-#select{min-height:100vh;min-height:100dvh}
+#select .top{position:sticky;top:0;z-index:5;padding-top:calc(24px + env(safe-area-inset-top,0px))!important;padding-bottom:14px!important;background:linear-gradient(180deg,#f4ecfb 0%,#f4ecfb 82%,rgba(244,236,251,0) 100%)}
 #select .wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px) calc(40px + env(safe-area-inset-bottom,0px))}
 .prog{background:var(--card);border-radius:22px;padding:14px 18px;box-shadow:var(--shadow);margin-bottom:18px}
 .prog .bar{height:12px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}
@@ -195,12 +195,14 @@ li[data-cond].on{background:#e3f7ee;box-shadow:0 0 0 2px var(--mint) inset}
 .panel .cname .all{margin-left:auto;font-size:12px;color:var(--lavd);padding:2px 10px;border-radius:999px;background:#f1eafd;min-height:28px}
 @media(max-width:899px){
   .top{padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px}.top h2{font-size:17px}.iconbtn{width:42px;height:42px}
-  #game.on{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
-  #game .main{gap:0;flex:1;width:100%;display:flex;flex-direction:column;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
-  #game .left{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
-  #game .left>*{margin-top:0}
-  #game .tools{padding-top:4px}
-  .room{padding:8px;border-radius:22px;flex:none;--sa:calc(env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px));width:min(100%,500px,max(260px,calc(100vh - 410px - var(--sa))));width:min(100%,500px,max(260px,calc(100dvh - 410px - var(--sa))))}
+  #game.on{display:flex;flex-direction:column;overflow:hidden}
+  #game .main{gap:0;flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  #game .left{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+  #game .left>*{margin-top:0;flex:none}
+  #game .left>.roomwrap{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
+  .strip{padding-block:2px}
+  .panel{min-height:112px}
+  .room{padding:8px;border-radius:22px;flex:none;width:min(100%,500px)}
   .grid{gap:3px}.cell{border-radius:10px}
   .legend,.right{display:none}
   .tools{margin-top:10px}.tools .btn{min-height:44px;padding-block:8px}
@@ -242,7 +244,7 @@ li[data-cond].on{background:#e3f7ee;box-shadow:0 0 0 2px var(--mint) inset}
   </div>
   <div class="main">
     <div class="left">
-      <div class="room" id="room"><div class="grid" id="grid"></div><div class="parts" id="parts"></div><div class="goodnight">みんな、おやすみなさい</div></div>
+      <div class="roomwrap" id="roomwrap"><div class="room" id="room"><div class="grid" id="grid"></div><div class="parts" id="parts"></div><div class="goodnight">みんな、おやすみなさい</div></div></div>
       <div class="bubble" id="bubble"><svg class="ic" viewBox="0 0 40 40"><path d="M26 6a15 15 0 1 0 9 22A12 12 0 0 1 26 6z" fill="#ffe7a6" stroke="#e8c26a" stroke-width="2"/></svg><div id="bubbleText"></div></div>
       <div class="legend" id="legend"></div>
       <div class="strip" id="strip" data-tray="1"></div>
@@ -618,7 +620,7 @@ const Snd = {
 
 /* ---------- 画面 ---------- */
 /* ---------- アップデート確認 ---------- */
-const VERSION = "2026.12.06-b6e91d";
+const VERSION = "2026.12.06-c0d3e5";
 let newVer = null;
 async function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -642,7 +644,18 @@ setInterval(checkUpdate, 30 * 60 * 1000);
 $('#ver').textContent = 'ver. ' + VERSION;
 
 function toast(t) { document.querySelectorAll('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
-function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); }
+function show(id) { document.querySelectorAll('.screen').forEach(s => { s.classList.toggle('on', s.id === id); if (s.id === id) s.scrollTop = 0; }); if (id === 'game') fitRoom(); }
+// スマホ：盤面を、空いている場所に収まるいちばん大きいサイズにする
+function fitRoom() {
+  const wrap = $('#roomwrap'), room = $('#room');
+  if (!wrap || !$('#game').classList.contains('on')) return;
+  if (innerWidth >= 900) { room.style.width = ''; return; }
+  const W = wrap.clientWidth, H = wrap.clientHeight; if (!W || !H) return;
+  let w = Math.min(W, 500); room.style.width = w + 'px';
+  for (let k = 0; k < 4; k++) { const h = room.offsetHeight; if (h <= H + 0.5) break; w = Math.max(180, Math.floor(w * H / h)); room.style.width = w + 'px'; }
+}
+addEventListener('resize', () => fitRoom());
+addEventListener('orientationchange', () => setTimeout(fitRoom, 300));
 function modal(html) { $('#sheet').innerHTML = html; $('#modal').classList.add('on'); }
 function closeModal() { $('#modal').classList.remove('on'); }
 
@@ -745,6 +758,7 @@ function showMessage() {
   b.classList.remove('on', 'measure');
   if (M) { $('#bubbleText').innerHTML = M.msg; b.classList.add('measure'); }
   else $('#bubbleText').textContent = TIP;
+  fitRoom();
 }
 
 function condList(id) {
@@ -805,7 +819,7 @@ function render() {
     return `<div class="card${S.sel === id ? ' sel' : ''}${glow(id)}" data-card="${id}">
       <div class="ava${p ? ' placed' : ''}" data-drag-cat="${id}">${catSVG(id, false)}</div>
       <div><div class="cname">${nm(id)}${p ? '<span class="st">おふとん中</span><button class="back" data-unplace="' + id + '">もどす</button>' : ''}</div><ul>${condList(id)}</ul></div></div>`;
-  }).join('');
+  }).join('');  fitRoom();
 }
 function allList() {
   const st = cur();
@@ -813,7 +827,7 @@ function allList() {
   <div class="acts"><button class="btn pri" data-act="close">とじる</button></div>`);
 }
 
-function bubble(text) { $('#bubbleText').textContent = text; const b = $('#bubble'); b.classList.remove('on', 'measure'); void b.offsetWidth; b.classList.add('on'); }
+function bubble(text) { $('#bubbleText').textContent = text; const b = $('#bubble'); b.classList.remove('on', 'measure'); void b.offsetWidth; b.classList.add('on'); fitRoom(); }
 function hideBubble() { showMessage(); }
 function changed() { S.judged = null; S.hl = null; render(); showMessage(); }
 
