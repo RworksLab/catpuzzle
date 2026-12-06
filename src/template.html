@@ -362,19 +362,58 @@ const Snd = {
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05);
   },
-  // オルゴール風の子守歌（オリジナル）
-  MEL: [76, -1, 79, 76, 74, -1, 72, -1, 72, -1, 76, 74, 72, -1, 69, -1, 69, -1, 72, 77, 76, -1, 72, -1, 71, -1, 74, 79, 77, -1, 74, -1],
-  CH: [[48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 59]],
+  // BGM「ねこのおさんぽ」（オリジナル）：やわらかいオルゴール＋小節頭のポロンという和音＋ごく小さな下地
+  SONG: {
+    len: 0.47, per: 8,
+    mel: [74, -1, 71, 74, 79, -1, 78, -1,  76, -1, 74, -1, 71, -1, -1, -1,  72, -1, 76, -1, 74, 72, 71, -1,  69, -1, -1, -1, -1, -1, -1, -1,
+          74, -1, 71, 74, 79, -1, 81, -1,  79, -1, 76, -1, 74, -1, -1, -1,  72, -1, 71, -1, 69, -1, 74, -1,  67, -1, -1, -1, -1, -1, -1, -1],
+    ch: [[43, 50, 59], [40, 47, 55], [48, 52, 60], [50, 54, 57], [43, 50, 59], [40, 47, 55], [48, 52, 57], [43, 50, 55]],
+  },
+  mid(n) { return 440 * Math.pow(2, (n - 69) / 12); },
+  lp(out, f) { const l = this.ctx.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = f; l.Q.value = 0.3; l.connect(out); return l; },
+  impulse(sec, decay) {
+    const ctx = this.ctx, len = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay); }
+    return b;
+  },
+  bell(out, n, t, vol, dec, cut) {
+    const f = this.lp(out, cut);
+    [[1, 1], [4, 0.12]].forEach(([h, a]) => {
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = 'sine'; o.frequency.value = this.mid(n) * h;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol * a, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dec / (h > 1 ? 3 : 1));
+      o.connect(g); g.connect(f); o.start(t); o.stop(t + dec + 0.1);
+    });
+  },
+  pad(out, notes, t, dur, vol, att) {
+    const f = this.lp(out, 900);
+    for (const n of notes) for (const det of [-5, 5]) {
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = det < 0 ? 'sine' : 'triangle'; o.frequency.value = this.mid(n); o.detune.value = det;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + att);
+      g.gain.setValueAtTime(vol, t + dur - 0.1); g.gain.linearRampToValueAtTime(0.0001, t + dur + 2.5);
+      o.connect(g); g.connect(f); o.start(t); o.stop(t + dur + 2.7);
+    }
+  },
   startBGM() {
-    const ctx = this.ctx, mid = n => 440 * Math.pow(2, (n - 69) / 12), beat = 60 / 64 / 2;
-    this.next = ctx.currentTime + 0.2;
+    const ctx = this.ctx, S = this.SONG;
+    // 広い部屋のような響き（リバーブ）を通して、遠くでやさしく鳴らす
+    const inG = ctx.createGain(); inG.gain.value = 1.125; inG.connect(this.bgmG);
+    const rev = ctx.createConvolver(); rev.buffer = this.impulse(4, 2.4);
+    const wet = ctx.createGain(); wet.gain.value = 0.6; inG.connect(rev); rev.connect(wet); wet.connect(this.bgmG);
+    this.next = ctx.currentTime + 0.3;
     this.timer = setInterval(() => {
       if (opt.bgm <= 0) { this.next = ctx.currentTime + 0.1; return; }
-      while (this.next < ctx.currentTime + 0.6) {
-        const i = this.step % 32, n = this.MEL[i], t = this.next;
-        if (n > 0) { this.tone(mid(n), t, 1.4, 0.22, this.bgmG); this.tone(mid(n + 12), t, 0.6, 0.05, this.bgmG, 'triangle'); }
-        if (i % 8 === 0) this.CH[i / 8].forEach((m, k) => this.tone(mid(m), t + k * 0.12, 3.2, 0.07, this.bgmG));
-        this.step++; this.next += beat;
+      while (this.next < ctx.currentTime + 0.8) {
+        const L = S.mel.length, k = this.step % L, n = S.mel[k], t = this.next;
+        if (n > 0) { this.bell(inG, n, t, 0.08, 2.8, 2600); this.bell(inG, n + 12, t, 0.012, 1.2, 3200); }
+        if (k % S.per === 0) {
+          const ch = S.ch[(k / S.per) % S.ch.length];
+          ch.forEach((m, j) => this.bell(inG, m, t + j * 0.14, 0.045, 4, 1500));
+          this.pad(inG, ch, t, S.len * S.per * 0.9, 0.018, 1.2);
+        }
+        this.step++; this.next += S.len;
       }
     }, 150);
   },
